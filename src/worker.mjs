@@ -7,6 +7,7 @@ import { pics } from './pics.mjs'
 import { memory, reader, readItem, snapshot } from './read.mjs'
 import { store } from './store.mjs'
 import { KEEPS, talks } from './talk.mjs'
+import { teaching } from './teach.mjs'
 import { views } from './view.mjs'
 
 let stop = () => {}
@@ -74,6 +75,9 @@ export default function activate(orca) {
   orca.panels.handle('say.whole', input => t.whole(input ?? {}))
   for (const k of ['put', 'small', 'get', 'drop']) orca.panels.handle(`pic.${k}`, input => shots[k](input ?? {}))
   orca.panels.handle('approve', input => t.approve(input ?? {}))
+  const lesson = teaching({ talk: t, board: b, store: files, log: s => orca.log(s) })
+  orca.panels.handle('teach.get', () => lesson.get())
+  orca.panels.handle('teach.send', input => lesson.send(input ?? {}))
   orca.panels.handle('item.open', async ({ n }) => { const { openItem } = await import('./open.mjs'); return openItem(b.card(item(n))) })
   orca.panels.handle('card.past', ({ n, from = 0 }) => { if (!Number.isInteger(from) || from < 0) throw new Error('That is not a place to start from'); return b.past(n === null ? null : item(n), from) })
   orca.panels.handle('card.result', ({ n, id }) => b.result(n === null ? null : item(n), String(id)))

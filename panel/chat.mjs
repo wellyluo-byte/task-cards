@@ -25,7 +25,7 @@ const inBox = (m, x) => [boxKey(x.bot), boxKey(x.bot, x.n ?? null)].some(k => m.
 /** How far it came, under his own words. Only `again: true` is certain that the bot did not get it; else he is not offered to say it twice. */
 const came = (x, m) => {
   if (x.kind === 'answer') return `${x.stage === 'approved' ? TICK : ''}${STAGE[x.stage] ?? ''}`
-  const link = m.s?.sent?.[linkKey(x.id)], own = x.n == null ? null : m.tasks.find(t => t.n === x.n), can = m.can.has('say')
+  const link = m.s?.sent?.[linkKey(x.id)], own = x.n == null ? null : m.tasks.find(t => t.n === x.n), can = m.can.has('say') && x.kind !== 'lesson' // that one is sent again from its own page
   // It was said to one bot. When the card has another one now, that one does not get it from here.
   const press = (what, says) => !can ? '' : own && own.botId !== x.bot ? `<span>#${x.n} is with ${e(cut(own.bot, 40))} now.</span>` : `<button class="link" data-${what}="${e(x.id)}">${says}</button>`
   if (link) return link.held ? `<span class="amber">${UNSURE}</span>${press('anyway', ANYWAY)}` : 'Sending'

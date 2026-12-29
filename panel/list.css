@@ -101,7 +101,7 @@ svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=tru
 .found{flex:1 0 auto;padding-bottom:104px;background:var(--floor)}.hit{grid-template-columns:minmax(0,1fr) auto}.hit .nm{grid-area:1/1;font-size:14px;line-height:20px;font-weight:var(--b)}.hit .who{grid-area:1/2;align-self:start}.hit>p:not(.who){grid-column:1/-1;padding-right:48px;color:var(--t3)}.hit em.amber{color:var(--amber)}.hit em.red{color:var(--red)}.found .more{margin:8px var(--side)}
 
 @media(max-width:480px){.L{--side:12px;--gut:60px}header.L{padding-right:6px}#sum{gap:0}#sum .you{padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis}#sum .w{display:none}
-.more-tools{display:flex}.more-tools path{stroke-width:2.2}.tools:has([data-full][hidden]) .more-tools,#extra:not(.on){display:none}
+.more-tools{display:flex}.more-tools path{stroke-width:2.2}#extra:not(.on){display:none}
 #extra{position:absolute;z-index:6;top:40px;right:10px;display:grid;padding:4px;border-radius:10px;background:var(--field);box-shadow:0 0 0 1px var(--edge),0 8px 24px #0005}#extra .tool{width:100%;padding:0 12px 0 8px;color:var(--t2)}#extra span{display:inline}
 #say{margin-right:calc(var(--side) - 6px)}}
 @media(min-width:1100px){.L{--side:24px;--gut:76px}#say{width:calc(38vw - 48px)}:is(#who,#find,#top,#told).L{box-sizing:border-box;max-width:38%}#who.L{max-width:calc(38% - 48px)}}

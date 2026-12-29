@@ -7,6 +7,7 @@ import { freshness, hinted } from './fresh.mjs'
 import { build } from './md.mjs'
 import { patch } from './patch.mjs'
 import { inside, shots } from './shots.mjs'
+import { teach } from './teach.mjs'
 import { atOnce, page, nameOf, ran } from './view.mjs'
 
 const s = { board: null, seen: null, open: null, past: null, result: null, bodies: {}, q: '', f: {}, finding: false, folds: {}, more: {}, pasts: {}, loose: null, can: [], reading: false, note: null, held: {}, mine: [], hushed: new Set(), drafts: {}, picked: {}, sent: {}, moved: {}, whose: {}, say: null, latest: null, spoke: new Set(), wide: true, chat: null, newer: false, seeing: {}, swapped: false, full: false, arch: false, undo: null,
@@ -732,6 +733,7 @@ document.addEventListener('keydown', ev => {
 
 // The worker says when an agent changed; the 30-second tick keeps "how long" honest and catches
 // what Orca sends no event for (a bot editing an item).
+teach({ ask })
 await recall()
 orca.plugin.on('board.changed', () => void load())
 orca.plugin.on('view.handed', p => { if (p?.at === place) void arrive() })

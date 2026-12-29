@@ -89,7 +89,7 @@ header{min-height:0;flex-wrap:wrap;gap:0 9px;padding:0 12px 10px 16px;border:0}h
 @media(min-width:481px) and (max-width:1179px){.ags button>span{display:flex;flex-wrap:wrap;gap:0 8px}.job{min-width:0}}
 @media(max-width:480px){
 header{gap:0 8px;padding:0 6px 10px 14px}#sum{gap:8px;flex:1 1 0;min-width:0}#sum>b{flex:none}#sum .you{margin-left:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tools{flex:none}#say{flex-basis:100%;margin:0 4px 0 -4px}.tools{gap:0}.tool{padding:0 5px}
-.more-tools{display:flex}.more-tools path{stroke-width:2.2}.tools:has([data-full][hidden]) .more-tools,#extra:not(.on){display:none}
+.more-tools{display:flex}.more-tools path{stroke-width:2.2}#extra:not(.on){display:none}
 #extra{position:absolute;z-index:6;top:40px;right:6px;display:grid;padding:4px;border:1px solid var(--btnl);border-radius:9px;background:var(--btn);box-shadow:var(--shade)}#extra .tool{width:100%;padding:0 10px}#extra span{display:inline}
 .card{column-gap:8px}.who i{margin-left:0;min-width:0}.ags{line-height:20px}.ags .mark{margin-top:4.5px}.ags .mark:is(.permission,.stopped,.problem){margin-top:5.5px}}
 /* Back to the side panel: last at the top right, as wide as its word where there is room. */
