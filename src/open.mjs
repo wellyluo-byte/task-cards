@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process'
 // refuses chats, `bot chats open` knows only the bot's page, and `tab move` looks the tab up by
 // `agent-session:<id>` and then moves `structured-agent-session-<id>`, so it always fails.
 export const open = async (a, orca, o) => {
-  const chat = a.handle?.startsWith('structworker_')
+  const chat = a.handle?.startsWith('structworker_') || !a.handle && !!a.home // a bot's own chat has no handle
   try {
     if (!chat) {
       const r = await o.call('Open the agent', null, 'terminal', 'switch', '--terminal', a.handle)

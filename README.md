@@ -23,7 +23,7 @@ When several bots work for you, their questions and results are spread over many
 - **Answer several at once.** "Approve all" lists the open questions. A suggested answer is ticked for you only when the bot wrote that the task has no risk. Nothing is sent before you press Approve.
 - **Look before you say yes.** Pictures, GIFs and videos the bot attached show on the card. A video plays only when you press it.
 - **See how far it is.** An opened card shows how many steps are done and which step it is at, also above pictures and videos. Press that line to see all steps. It shows only when the bot wrote steps or a stage.
-- **See who is working.** Each running agent has its own line with its running time. Agents that stopped or wait for you are marked.
+- **See who is working.** Each running agent has its own line with its running time. Agents that stopped or wait for you are marked. A bot that works in its own chat with no item open has a dashed card; press it to open that chat.
 - **Write to a bot.** Type a message in the panel and paste up to 6 pictures.
 - **Find old results.** Search tasks, agents and past results.
 - **Set priorities and tidy up.** Your priority wins over the bot's. Archiving only hides a card in this plugin. The item in Orca does not change.

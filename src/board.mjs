@@ -119,7 +119,7 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
     card: n => state.ok ? full.cards.find(c => c.n === n) : undefined,
     /** What was read last: every bot, every item, and what the agent in a chat is doing. */
     bots: () => full?.bots ?? [], items: () => [...items.values()], chat: id => chats[id]?.state ?? null,
-    agent: id => state.ok ? [...full.cards.flatMap(c => c.agents), ...full.loose.agents].find(a => a.id === id) : undefined,
+    agent: id => state.ok ? [...full.cards.flatMap(c => c.agents), ...full.loose.agents].find(a => a.id === id) ?? full.busy.filter(b => b.chat === id).map(b => ({ id, title: b.bot, handle: b.handle, ws: b.ws, home: b.bot, session: id }))[0] : undefined,
     stop: () => { stopped = true; if (timer) timers.clearTimeout(timer) }
   }
 }
