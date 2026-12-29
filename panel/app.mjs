@@ -1,4 +1,5 @@
 import { aim, answerOf, closed, named, questions } from './adapt.mjs'
+import { ASK } from './empty.mjs'
 import { boxKey, linkKey, movable, pack, parcel, settle, unchanged, unpack, unparcel } from './keep.mjs'
 import { looks } from './look.mjs'
 import { sees } from './see.mjs'
@@ -671,6 +672,13 @@ document.addEventListener('click', async ev => {
     const done = document.execCommand('copy')
     box.remove()
     say(done ? 'Post copied.' : "Couldn't copy. Select the text yourself.")
+  }
+  else if ('copyAsk' in d) {
+    const box = document.body.appendChild(Object.assign(document.createElement('textarea'), { value: ASK }))
+    box.select() // as above
+    const done = document.execCommand('copy')
+    box.remove(); t.focus({ preventScroll: true })
+    say(done ? 'Copied. Paste it to your bot.' : "Couldn't copy. Select the text yourself.")
   }
   else if (d.item) { const r = await ask('item.open', { n: Number(d.item) }); say(r.ok ? 'Opened in Orca.' : `Couldn't open it: ${r.error}`) }
   else if (d.open) {

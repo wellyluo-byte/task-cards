@@ -1,0 +1,14 @@
+/* An empty section, on both pages: its heading with a 0 and one line, quiet and as low as it can be. */
+.bare>.head :is(.sub,.heads){display:none}
+[data-place=side] .bare>.head{position:static;height:36px;padding:0 var(--side);border:0;background:none;align-items:center}
+[data-place=side] .bare>.head h2{margin:0;font-size:14px;line-height:20px;color:var(--t2)}[data-place=side] .bare>.head>b{font-size:14px;line-height:20px;color:var(--t3)}
+[data-place=side] .bare .empty{padding-bottom:10px}
+/* Amber is for what waits for him, so without that this block has no color, and stands in line with the others. */
+[data-place=side] .bare.col{margin:0;padding:0;--t3:inherit;--t4:inherit}[data-place=side] .bare.you{border-radius:0;background:none;color:inherit}[data-place=side] .bare>.list{display:block}
+[data-place=side] .low>.bare.col+.bare.col{margin-top:0}[data-place=side] .low>:not(.bare)+.bare.col{margin-top:18px}[data-place=side] .low>.bare+.col:not(.bare){margin-top:8px}
+[data-place=full] .bare:is(.wait,.done) .empty{margin-inline:var(--side);padding:8px 0 12px}
+
+/* Nobody has an item yet */
+.first{max-width:460px;padding:20px var(--side,14px) 24px;font-size:var(--m);line-height:20px;color:var(--t2);text-wrap:pretty}
+.first h2{margin-bottom:6px;font-size:16px;line-height:24px;font-weight:600;color:var(--t1)}.first p+p{margin-top:8px}
+.first blockquote{margin:8px 0 12px;padding:10px 12px;border-radius:8px;background:var(--goh);color:var(--t1);user-select:text}

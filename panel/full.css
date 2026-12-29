@@ -77,7 +77,7 @@ aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;col
 header{min-height:0;flex-wrap:wrap;gap:0 9px;padding:0 12px 10px 16px;border:0}h1,aside,#bots,.page::before{display:none}
 #sum{order:0;height:44px;flex:1}.tools{position:static;order:0;margin-left:auto;gap:2px}.tool{padding:0 6px}.tool span{display:none}#say{order:1;width:auto;flex:1 0 calc(100% + 8px);height:auto;min-height:34px;margin:0 -2px 0 -6px;padding:0 5px 0 10px;border-radius:9px;border-color:var(--edge)}#say select{font-weight:var(--b);field-sizing:content}
 #find,#top,#told{padding-left:12px;padding-right:12px}#find{padding-top:0}#top,#told{padding-top:2px}
-#cards{flex-direction:column;overflow:hidden auto;padding:0 max(10px,50% - 430px) 96px;gap:8px}.col{flex:none;width:auto;min-width:0}.list{overflow:visible;mask:none;animation:none}.head{height:34px}.bare,.you .head>b{display:none}.you .head .btn{margin-left:auto}
+#cards{flex-direction:column;overflow:hidden auto;padding:0 max(10px,50% - 430px) 96px;gap:8px}.col{flex:none;width:auto;min-width:0}.list{overflow:visible;mask:none;animation:none}.head{height:34px}.sift,.you:not(.bare) .head>b{display:none}.you .head .btn{margin-left:auto}
 .pick{position:static;width:auto;max-height:none;border-width:1px 0 0;border-radius:0 0 12px 12px;box-shadow:none;overflow:clip}.picking .list{display:none}#cards:has(.picking){scroll-padding-top:76px}.rows{overflow:visible}
 /* The page moves here, not the rows: the count and the buttons stay at its top. */
 .foot{position:sticky;top:0;z-index:2;border-radius:0}
