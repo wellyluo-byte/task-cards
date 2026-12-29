@@ -13,13 +13,14 @@
 <link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="away.css">
 <link rel="stylesheet" href="links.css">
+<link rel="stylesheet" href="teach.css">
 </head>
 <body>
 <div id="app">
 <header><h1>Task cards</h1><span id="bots" class="s"></span>
 <form id="say" hidden><label><select id="bot" aria-label="Pick a bot"></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5"/></svg></label><textarea id="text" rows="1" aria-label="Message"></textarea><span id="about" class="el"></span><button class="go send" aria-label="Send" title="Send (Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></svg></button><p id="oops" class="oops" role="alert"></p></form>
 <div id="sum" role="status"><span>Loading tasks…</span></div>
-<div class="tools"><button class="tool" data-find aria-label="Search" title="Search (/)" aria-expanded="false" aria-controls="find"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><span>Search</span></button><button class="tool more-tools" data-tools aria-label="More: full page" title="More" aria-expanded="false" aria-controls="extra"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/></svg></button><div id="extra"><button class="tool" data-full aria-label="Open full page" title="Open full page" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3H13v3.5M13 3 9 7M6.5 13H3V9.5M3 13l4-4"/></svg><span>Open full page</span></button></div></div><button class="tool shrink" data-shrink aria-label="Shrink to side panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3 9 7M9 3.5V7h3.5M3 13l4-4M7 12.5V9H3.5"/></svg><span>Shrink</span></button></header>
+<div class="tools"><button class="tool" data-find aria-label="Search" title="Search (/)" aria-expanded="false" aria-controls="find"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><span>Search</span></button><button class="tool more-tools" data-tools aria-label="More: teach my bots, full page" title="More" aria-expanded="false" aria-controls="extra"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/></svg></button><div id="extra"><button class="tool" data-teach aria-label="Teach my bots" title="Teach my bots" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6.2 8 3l6.5 3.2L8 9.4zM4.3 7.8v3.4c2 1.7 5.4 1.7 7.4 0V7.8"/></svg><span>Teach my bots</span></button><button class="tool" data-full aria-label="Open full page" title="Open full page" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3H13v3.5M13 3 9 7M6.5 13H3V9.5M3 13l4-4"/></svg><span>Open full page</span></button></div></div><button class="tool shrink" data-shrink aria-label="Shrink to side panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3 9 7M9 3.5V7h3.5M3 13l4-4M7 12.5V9H3.5"/></svg><span>Shrink</span></button></header>
 <div id="find" hidden><input id="q" type="search" placeholder="Search tasks, agents and past results" aria-label="Search tasks, agents and past results"><div id="ways"></div></div>
 <div id="top"></div>
 <div id="told" role="status"></div>
@@ -29,6 +30,7 @@
 </div>
 <div id="list" class="room" role="dialog" aria-labelledby="rl" hidden></div>
 <div id="note" role="status"></div>
+<dialog id="teach" aria-labelledby="tt"></dialog>
 <script type="module" src="app.mjs"></script>
 </body>
 </html>

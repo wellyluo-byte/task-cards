@@ -1,4 +1,4 @@
-// Five files in ~/.orca-task-cards (a sixth, archive.json, is in archive.mjs). settings.json: the language of what the plugin writes to bots. talk.json: what the owner said from the list and what came of it. cards.json: the priorities the owner picked on a card, because
+// Six files in ~/.orca-task-cards (another, archive.json, is in archive.mjs). taught.json: when each bot was last sent the message of “Teach my bots”. settings.json: the language of what the plugin writes to bots. talk.json: what the owner said from the list and what came of it. cards.json: the priorities the owner picked on a card, because
 // Orca lets only a bot write an item. Bots read them with bin/cards.mjs. look.json: when the owner last
 // looked. history.jsonl: every agent result ever seen, append-only, because
 // Orca drops a settled batch about 24 hours after its last activity.
@@ -75,6 +75,9 @@ export const store = (dir = home()) => {
       try { const l = JSON.parse(read(f, '[]')); if (!Array.isArray(l)) throw new SyntaxError('not a list'); return l.filter(e => e && typeof e === 'object') } catch (e) { if (!(e instanceof SyntaxError)) throw new Error(why(e)); fs.renameSync(f, `${f}.broken-${Date.now()}`); return [] }
     },
     talked: list => { try { ready(); const f = path.join(dir, 'talk.json'); fs.writeFileSync(f + '.new', JSON.stringify(list, null, 1) + '\n', { mode: 0o600 }); fs.renameSync(f + '.new', f) } catch (e) { throw new Error(why(e)) } },
+    /** When each bot was last taught, by its id. A broken file only means that nobody is known to be. */
+    taught: () => { try { const all = JSON.parse(read(path.join(dir, 'taught.json'), '{}')); return all && typeof all === 'object' && !Array.isArray(all) ? all : {} } catch { return {} } },
+    teach: all => { try { ready(); const f = path.join(dir, 'taught.json'); fs.writeFileSync(f + '.new', JSON.stringify(all, null, 1) + '\n', { mode: 0o600 }); fs.renameSync(f + '.new', f) } catch (e) { throw new Error(why(e)) } },
     /** Adds what a read found to everything known, newest first, and appends what is new or changed.
      *  `error`: why it could not be kept on disk; it is then still known until a restart. */
     keep: list => {

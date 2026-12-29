@@ -208,7 +208,8 @@ export const talks = ({ o, store, board, pics = null, zh = false, changed = () =
     void sending.get(e.id).then(r => { timers.clearTimeout(slow); done(r) })
   })
 
-  const say = async ({ n = null, bot = null, text, pics: ids = [], anyway = false } = {}) => {
+  /** `lesson`: the whole message of “Teach my bots” (teach.mjs), which goes out as he saw it. `text` is then only its name here, so that no number or word in it is read as his about a card. */
+  const say = async ({ n = null, bot = null, text, pics: ids = [], anyway = false } = {}, lesson = null) => {
     text = typeof text === 'string' ? text.replaceAll('\0', '').toWellFormed().trim() : ''
     if (!Array.isArray(ids) || ids.length > MOST) return { ok: false, error: `At most ${MOST} pictures at once` }
     if (!text && !ids.length) return { ok: false, error: 'Nothing typed yet' }
@@ -224,9 +225,9 @@ export const talks = ({ o, store, board, pics = null, zh = false, changed = () =
     // Only his own press on "Send it again anyway" says it a second time, and that press counts once too.
     const lost = anyway !== true && twins.findLast(e => open(e) && e.unsure)
     if (lost) return { ok: false, unsure: true, at: lost.at, error: 'You just said the same, and it is not sure whether it arrived, so it was not sent again. Look in its chat first.' }
-    const e = { id: `t${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, n, bot, to: bot, text, ...ids.length ? { pics: ids } : {}, ...anyway === true ? { anyway: true } : {}, sent: letter(zh, n, text, at, files), at, state: 'sent', chat: null, request: null, reply: null, changed: null }
+    const e = { id: `t${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`, ...lesson !== null ? { kind: 'lesson' } : {}, n, bot, to: bot, text, ...ids.length ? { pics: ids } : {}, ...anyway === true ? { anyway: true } : {}, sent: lesson ?? letter(zh, n, text, at, files), at, state: 'sent', chat: null, request: null, reply: null, changed: null }
     // The same words twice in a minute must be told apart in the chat.
-    if (list.some(x => x.sent === e.sent)) e.sent = letter(zh, n, text, at, files, `:${String(new Date(at).getSeconds()).padStart(2, '0')}`)
+    if (lesson === null && list.some(x => x.sent === e.sent)) e.sent = letter(zh, n, text, at, files, `:${String(new Date(at).getSeconds()).padStart(2, '0')}`)
     list.push(e)
     sending.set(e.id, deliver(e).catch(err => { log(`say: ${err.message}`); return e.chat ? null : 'The plugin failed. Nothing was sent.' }).then(error => {
       sending.delete(e.id)
@@ -457,7 +458,7 @@ export const talks = ({ o, store, board, pics = null, zh = false, changed = () =
       let room = ROOM
       const pick = new Set([...list.filter(open), ...list.filter(e => !open(e)).slice(-SHOWN)])
       return list.filter(e => pick.has(e)).reverse().map(e => {
-        const x = { id: e.id, n: e.n, bot: e.bot, ...e.to && e.to !== e.bot ? { to: e.to } : {}, text: e.text, at: e.at, state: e.state, ...e.pics ? { pics: e.pics } : {}, reply: e.reply, changed: e.changed, note: noteOf(e), ...!open(e) ? {} : sending.has(e.id) ? { sending: true } : e.unsure ? { unsure: true } : {}, again: e.kind !== 'answer' && e.state === 'failed' && e.again === true, ...e.kind === 'answer' ? { kind: 'answer', key: e.key, event: e.event, answers: e.answers.map(a => ({ i: a.i, labels: a.labels })), stage: stageOf(e), closed: !!e.closed && !e.approved } : withBot(e) ? { withBot: true } : (b => b ? { back: b } : {})(backOf(e)) }
+        const x = { id: e.id, n: e.n, bot: e.bot, ...e.to && e.to !== e.bot ? { to: e.to } : {}, text: e.text, at: e.at, state: e.state, ...e.pics ? { pics: e.pics } : {}, reply: e.reply, changed: e.changed, note: noteOf(e), ...!open(e) ? {} : sending.has(e.id) ? { sending: true } : e.unsure ? { unsure: true } : {}, again: e.kind !== 'answer' && e.state === 'failed' && e.again === true, ...e.kind === 'answer' ? { kind: 'answer', key: e.key, event: e.event, answers: e.answers.map(a => ({ i: a.i, labels: a.labels })), stage: stageOf(e), closed: !!e.closed && !e.approved } : withBot(e) ? { withBot: true } : (b => b ? { back: b } : {})(backOf(e)), ...e.kind === 'lesson' ? { kind: 'lesson' } : {} }
         for (const max of [6000, 300, 60]) { if (size(x) <= room) break; for (const k of x.again || x.unsure ? ['reply', 'changed'] : ['text', 'reply', 'changed']) if (x[k]) x[k] = cut(x[k], max) }
         if (x.reply && x.reply.length < e.reply.length) x.part = true
         room -= size(x)
@@ -466,6 +467,8 @@ export const talks = ({ o, store, board, pics = null, zh = false, changed = () =
     },
     /** How the sending of one went, as soon as Orca said it: the page need not wait for the next reading of the board. */
     went: async ({ id } = {}) => { await sending.get(id); const e = list.find(e => e.id === id); return !e ? { ok: false, error: 'It was not sent' } : e.state === 'failed' && e.again ? { ok: false, error: e.note } : { ok: true, ...e.unsure ? { open: true } : {} } },
+    /** The last “Teach my bots” to each bot and how it went. `got`: Orca took it, for sure. */
+    lessons: () => new Map(list.filter(e => e.kind === 'lesson').map(e => [e.bot, { at: e.at, got: !sending.has(e.id) && !!e.chat && !e.unsure && e.state !== 'failed', sending: sending.has(e.id), unsure: !sending.has(e.id) && !!e.unsure, failed: e.state === 'failed', note: noteOf(e) }])),
     /** A whole answer, when the list had only its beginning. */
     whole: ({ id } = {}) => { const e = list.find(e => e.id === id); return e?.reply ? { ok: true, reply: cut(e.reply, 2e5) } : { ok: false, error: 'That answer is no longer kept' } },
     /** The pictures in what is kept here. */
