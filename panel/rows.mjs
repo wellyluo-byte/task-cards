@@ -23,7 +23,7 @@ export const row = (t, m, s) => {
   return `<div class="card${s.open === t.n ? ' open' : ''}${m.moved(t) ? ' moved' : ''}" data-t="${t.n}">${waits ? tag(t) : ''}${open(t)}${who(t, m)}${body}${came(t, m)}</div>`
 }
 /** Beside the name of Waiting, and over its columns where the section is wide enough for them. */
-export const heads = '<em class="sub">Not finished yet</em><div class="heads" aria-hidden="true"><span>Still to do</span><span>Waiting for</span></div>'
+export const heads = '<em class="sub">Not finished yet</em><div class="heads" aria-hidden="true"><span>Priority</span><span>Item</span><span>Still to do</span><span>Waiting for</span></div>'
 /** The newest finished ones, and more of them by the press. */
 export const some = (l, draw, s) => {
   const first = s.place === 'full' ? 10 : 6, n = Math.max(first, s.more?.finished ?? first), left = l.length - n
