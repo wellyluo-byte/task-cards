@@ -89,10 +89,12 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
     had: (n, bot) => before.get(n)?.includes(bot) ?? false,
     /** An agent event: only a new state is urgent. */
     heard: ({ paneKey, state: to }) => { const was = states.get(paneKey); states.set(paneKey, to); soon(was === to ? BUSY_GAP : GAP) },
-    get: async ({ touched = false } = {}) => {
+    /** `anew`: he asked for it to be read now, so what was read a moment ago, or began to be, is not the answer. */
+    get: async ({ touched = false, anew = false } = {}) => {
       const fresh = touched && touch()
       askedAt = now()
-      return state.ok && !fresh && !timer && !reading && now() - readAt < FRESH ? state : refresh()
+      if (anew && reading) await reading
+      return !anew && state.ok && !fresh && !timer && !reading && now() - readAt < FRESH ? state : refresh()
     },
     /** What a card shows only when opened. `n` null: the results that belong to no item. */
     past: async (n, from = 0) => {

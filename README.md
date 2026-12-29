@@ -43,13 +43,18 @@ orca plugin install WellyXY/task-cards
 
 Orca shows what the plugin may do and prints a command that ends in `--approve <fingerprint>`. Read the list, then run that command to approve it.
 
+Then open it. Until you do, Orca shows the plugin as idle:
+
+- Press **Task Cards** in the right sidebar, or run `orca plugin open wellyxy.task-cards`.
+- Press `Cmd+Option+E` anywhere in Orca. It expands Task Cards to the full page, and shrinks it back to the side panel.
+
 ## First use
 
 1. Open **Task Cards** in the right sidebar. It reads your bots and their items.
 2. Look at **Needs you** first. Press a card to open it.
 3. Press an answer, or type a message at the bottom.
 
-A new item can take up to 30 seconds to show.
+A new item can take up to 30 seconds to show. A small line at the top says when the list was last read. Press the round arrow beside it to read it now.
 
 You don't have to set up anything else. An ordinary item shows its title, status, bot, question, answers and agents. Without extra lines the full page says "Stage: Not recorded", and a waiting item has the priority "Not set". Bots can add more to a card. See [Richer cards](#richer-cards-for-bots).
 
@@ -91,6 +96,7 @@ Everything is in the folder `.orca-task-cards` in your home folder:
 - your messages and answers from the panel, the bots' replies, and the pictures you pasted (the last 200 messages)
 - the reports of past agents, so you can still read them after Orca drops them
 - the priorities you set, the cards you archived, and when you last looked
+- `hint.json`: the version in which you closed the hint about the shortcut
 - `settings.json`: the language of the messages the plugin writes to your bots
 - small files for opening the full page
 

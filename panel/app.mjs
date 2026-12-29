@@ -3,6 +3,7 @@ import { ASK } from './empty.mjs'
 import { boxKey, linkKey, movable, pack, parcel, settle, unchanged, unpack, unparcel } from './keep.mjs'
 import { looks } from './look.mjs'
 import { sees } from './see.mjs'
+import { freshness, hinted } from './fresh.mjs'
 import { build } from './md.mjs'
 import { patch } from './patch.mjs'
 import { inside, shots } from './shots.mjs'
@@ -60,7 +61,7 @@ const under = () => {
   return () => { if (x.isConnected) frame(x).scrollTop += x.getBoundingClientRect().top - y }
 }
 // How long each agent runs counts on by itself: only the text that changes is written, the list is not drawn again.
-const tick = () => { for (const x of all('[data-since]')) { const t = ran(Date.now() - x.dataset.since); if (x.textContent !== t) x.textContent = t } }
+const tick = () => { for (const x of all('[data-since]')) { const t = ran(Date.now() - x.dataset.since); if (x.textContent !== t) x.textContent = t } freshly() }
 // Only what is different is changed, so a press, a scroll or a selection in the middle of it goes on.
 const put = (id, html) => {
   if (drawn[id] === html) return
@@ -159,6 +160,7 @@ const draw = () => {
   written()
   roomed()
   see.drawn()
+  freshly()
   if (wanted) putBack(wanted)
   keep()
 }
@@ -169,6 +171,7 @@ const look = looks({ ask, draw: () => draw() })
 s.looks = look.of
 const see = sees({ s, draw: () => draw(), look, shown: () => shown })
 addEventListener('resize', () => see.settle())
+const freshly = freshness({ s, again: () => load(true) })
 /* The pictures over his words. The row stands in the form, before the box; the page itself has nothing of it. */
 const pics = shots({ s, ask, draft, draw }), strips = {}
 for (const id in BOX) { const x = strips[id] = document.createElement('div'); x.className = 'pics'; x.hidden = true; $(id).before(x) }
@@ -393,7 +396,8 @@ const loadAll = async () => {
 // Orca keeps a hidden panel alive and he may leave it open all day, so only a hand on it counts as looking.
 let touched = true, touchedAt = 0
 const touch = () => { if (!touched) { touched = true; if (Date.now() - touchedAt > 6e4) void load() } }
-const load = async () => { const t = touched; if (t) { touched = false; touchedAt = Date.now() } take(await ask('board.get', { touched: t })); await Promise.all([loadPast(), loadLoose(), loadAll()]); if (wanted && s.board.ok) { await loadBody(); draw(); wanted = null } }
+/** `anew`: he pressed Refresh, so not the read that is already on its way but one after it; hence the longer wait. */
+const load = async (anew = false) => { const t = touched; if (t) { touched = false; touchedAt = Date.now() } if (anew) { s.anew = true; freshly() } const b = await ask('board.get', { touched: t, ...anew && { anew } }, anew ? 40000 : 20000); if (anew) s.anew = false; take(b); await Promise.all([loadPast(), loadLoose(), loadAll()]); if (wanted && s.board.ok) { await loadBody(); draw(); wanted = null } }
 for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'click']) addEventListener(ev, () => { wanted = null }, { passive: true, capture: true })
 addEventListener('scroll', ev => { if (ev.target.classList?.contains('one')) see.stick(); const g = logOf(); if (g && ev.target === g) { const low = g.scrollHeight - g.scrollTop - g.clientHeight < 80; atEnd = low || atEnd && g.scrollTop >= lastTop; lastTop = g.scrollTop; if (atEnd && s.newer) { s.newer = false; draw() } } keep() }, { passive: true, capture: true })
 // The box grows with a picture or a long text, and the talk when a picture has come: who is at the end stays at the end.
@@ -735,4 +739,5 @@ orca.plugin.on('turn.who', () => void ask('turn.here', { me, at: place, shown: o
 orca.plugin.on('turn.go', p => { if (p?.me === me) void cross() })
 setInterval(load, 30e3)
 setInterval(tick, 1e3)
+if (place === 'side') void hinted({ ask, mac: MAC, say })
 void load()

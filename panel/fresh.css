@@ -1,0 +1,20 @@
+/* When the list was last read, at the foot of the header, and the hint after an install or update. On both pages. */
+#fresh{order:2;grid-column:1/-1;display:flex;align-items:center;gap:2px;color:var(--t3);font-size:var(--s);line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#fresh button{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;color:inherit}#fresh button:hover{background:var(--goh);color:var(--t1)}#fresh svg{width:13px;height:13px}
+#fresh [aria-disabled=true]{cursor:default}#fresh [aria-disabled=true] svg{animation:again 1s linear infinite}@keyframes again{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#fresh [aria-disabled=true] svg{animation:none;opacity:.5}}
+[data-place=side] #fresh{margin:-8px 0 8px;padding-left:var(--side)}
+/* Before Shrink, which stays last at the top right. */
+@media(min-width:1180px){[data-place=full] #fresh{order:0}[data-place=full] .shrink{order:1}}
+@media(max-width:1179px){[data-place=full] #fresh{flex:0 0 100%;margin:4px 0 -6px}}
+
+#hint{flex:none;display:flex;align-items:flex-start;gap:12px;margin:0 var(--side) 12px;padding:10px 10px 10px 12px;border-radius:9px;background:var(--field);color:var(--t2)}
+#hint>div{flex:1;min-width:0}#hint p+p{margin-top:2px;color:var(--t3)}#hint b{color:var(--t1);white-space:nowrap}#hint .btn{flex:none}
+#hint .in-menu{display:none}
+/* With no full page to open there is no button for it, and nothing to say about it. */
+#app:has([data-full][hidden]) #hint p:is(.in-menu,.on-top){display:none}
+@media(max-width:480px){#hint .on-top{display:none}#hint .in-menu{display:block}}
+/* What lies under an opened card or chat, as the rest there. */
+@media(max-width:1179px){:is(.opened,.chat-list) #hint{visibility:hidden}}
+/* Clear of a chat or a card that stands open at the right. */
+@media(min-width:1100px){#hint{max-width:560px}}

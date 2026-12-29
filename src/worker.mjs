@@ -2,6 +2,7 @@ import { archive } from './archive.mjs'
 import { board } from './board.mjs'
 import { full } from './full.mjs'
 import { goals } from './goals.mjs'
+import { hint } from './hint.mjs'
 import { pics } from './pics.mjs'
 import { memory, reader, readItem, snapshot } from './read.mjs'
 import { store } from './store.mjs'
@@ -65,6 +66,9 @@ export default function activate(orca) {
   orca.panels.handle('view.take', input => seen.take(input))
   orca.panels.handle('view.save', input => seen.save(input))
   orca.panels.handle('view.get', input => seen.get(input))
+  const tip = hint({ dir: files.dir })
+  orca.panels.handle('hint.get', () => tip.get())
+  orca.panels.handle('hint.shut', () => tip.shut())
   orca.panels.handle('say', input => t.say(input ?? {}))
   orca.panels.handle('say.went', input => t.went(input ?? {}))
   orca.panels.handle('say.whole', input => t.whole(input ?? {}))
