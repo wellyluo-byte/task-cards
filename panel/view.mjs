@@ -6,6 +6,7 @@ import { all as allAway, entry, swap, undo, view as away } from './away.mjs'
 import { calls, line, room } from './chat.mjs'
 import { boxKey } from './keep.mjs'
 import { drafts, parts } from './drafts.mjs'
+import { first as firstRun, hint, isNew } from './empty.mjs'
 import { one } from './one.mjs'
 import { counted, over, seenOf } from './frames.mjs'
 import { hands } from './handed.mjs'
@@ -62,8 +63,6 @@ export const exact = text => `<div class="exact">${e(text)}</div>`
 
 export const nameOf = t => t.short ?? t.name ?? t.title
 /** Which picture stands for a bot, the same everywhere on the page; -1 is none of them. */
-/** Nobody has a task yet: what to do first. */
-export const nothing = board => board?.bots?.length ? 'No tasks yet. Tell a bot what you want done.' : 'No bots yet. Create a bot in Orca and tell it what you want done. Its tasks show up here.'
 export const tile = (board, botId) => { const i = (board?.bots ?? []).findIndex(b => b.id === botId); return i < 0 ? -1 : i % 6 }
 const SHAPES = ['<path class="o" d="M4 5l4 3-4 3M9 11.5h4"/>', '<path d="M8 3.2l5 9.3H3z"/>', '<circle cx="5.7" cy="8" r="3"/><circle cx="10.3" cy="8" r="3"/>', '<path d="M3 3h6v6H3zM7 7h6v6H7z"/>', '<path d="M8 2.6L13.4 8 8 13.4 2.6 8z"/>', '<path d="M3 13V8a5 5 0 0 1 10 0v5z"/>']
 export const picture = k => `<svg class="ic" viewBox="0 0 16 16" data-tile="${k}" aria-hidden="true">${SHAPES[k] ?? '<circle cx="8" cy="8" r="4.5"/>'}</svg>`
@@ -214,8 +213,9 @@ export const doneOf = m => m.shown.cols.done.flatMap(({ t }) => t && !t.dropped 
 export const picks = (m, s) => m.shown.cols.you.some(({ t }) => t?.question) || !!s.list && rowCards(m, s).some(({ t }) => t.question)
 const section = (k, n, body, m, s, more = '') => {
   const all = k === 'you' && m.can.has('approve') && picks(m, s), on = all && !!s.list
-  if (!n && !body && !more && !on) return ''
-  return `<section class="col ${k}${n ? '' : ' none'}${on ? ' picking' : ''}" data-col="${k}" aria-label="${COLUMNS[k]}, ${many(n, 'card')}"><div class="head"><h2>${COLUMNS[k]}</h2><b>${n}</b>${all && !on ? '<button class="btn" data-list aria-expanded="false">Approve all</button>' : ''}${k === 'done' ? allAway(doneOf(m).length) : k === 'wait' ? heads : ''}</div>${on ? list(m, s) : ''}<div class="list">${body}${more}</div></section>`
+  const bare = !n && !body && !more && !on
+  if (bare && (m.shown.some1 || isNew(m))) return ''
+  return `<section class="col ${k}${n ? '' : ' none'}${bare ? ' bare' : ''}${on ? ' picking' : ''}" data-col="${k}" aria-label="${COLUMNS[k]}, ${many(n, 'card')}"><div class="head"><h2>${COLUMNS[k]}</h2><b>${n}</b>${all && !on ? '<button class="btn" data-list aria-expanded="false">Approve all</button>' : ''}${k === 'done' ? allAway(doneOf(m).length) : k === 'wait' ? heads : ''}</div>${on ? list(m, s) : ''}<div class="list">${bare ? hint(k) : body}${more}</div></section>`
 }
 export const LEFT = ['you', 'do'], LOW = ['wait', 'todo', 'done']
 /** How many are put away, also those the board had no room for. */
@@ -233,7 +233,7 @@ const home = (m, s) => {
     return first.map(one).join('') + (rest > 0 ? `<button class="unfold" data-fold="you" data-on="${all ? '' : 1}" aria-expanded="${all}">${all ? 'Show fewer' : `Show ${rest} more`}${DOWN}</button>` : '')
   }
   const draw = l => l.map(k => section(k, count(m, k), cards(k) + loose(cols[k].flatMap(x => x.a ?? []), k, m, s), m, s, more[k])).join('')
-  const none = ['you', 'do', 'wait', 'todo'].every(k => !cols[k].length) ? `<p class="empty">${some1 ? 'No tasks like that.' : cols.done.length ? 'No open cards.' : nothing(m.board)}</p>` : '', left = draw(LEFT), low = none + draw(LOW) + entry(awayIn(m)) + aimsLow(m, s)
+  const none = isNew(m) ? firstRun(m.board) : some1 && ['you', 'do', 'wait', 'todo'].every(k => !cols[k].length) ? '<p class="empty">No tasks like that.</p>' : '', left = draw(LEFT), low = none + draw(LOW) + entry(awayIn(m)) + aimsLow(m, s)
   return (left && `<div class="left">${left}</div>`) + (low && `<div class="low">${low}</div>`)
 }
 
