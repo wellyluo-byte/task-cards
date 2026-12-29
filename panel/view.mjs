@@ -4,6 +4,7 @@
 import { adapt, answered, answerOf, closed, COLUMNS, columnOf, columns, crewOf, DONE, handed, HOW, isStuck, left, LEVELS, PRIORITIES, search, STAGES, stateName, STEPS, isPublic, lacks, publicOf, returned, shut, tickOf, withTalk, works } from './adapt.mjs'
 import { all as allAway, entry, swap, undo, view as away } from './away.mjs'
 import { calls, line, room } from './chat.mjs'
+import { alone, busy, itemless } from './busy.mjs'
 import { boxKey } from './keep.mjs'
 import { drafts, parts } from './drafts.mjs'
 import { one } from './one.mjs'
@@ -135,7 +136,7 @@ const line1 = text => text ? `<p class="says" title="${e(cut(text, 1000))}">${e(
 const card = (t, m, s) => {
   if (isRow(t)) return row(t, m, s)
   const k = columnOf(t), crew = lines(t.agents, t.bot, `ags-${t.n}`, m, s) + there(t), hand = hands(t)
-  const body = k === 'you' ? mineIs(t, m, s) + crew + hand : t.handed ? line1(t.unheard) + crew + hand : crew + hand + (crew || t.handedTo.some(h => h.on) ? '' : line1(sentence(t, m, s)))
+  const body = k === 'you' ? mineIs(t, m, s) + crew + hand : t.handed ? line1(t.unheard) + crew + hand : crew + hand + (crew || t.handedTo.some(h => h.on) ? '' : line1(sentence(t, m, s))) + alone(t, m)
   return `<div class="card${s.open === t.n ? ' open' : ''}${m.moved(t) ? ' moved' : ''}" data-t="${t.n}">${open(t, k === 'do' ? began(t, m.now) : '')}${who(t, m)}${body}${came(t, m)}</div>`
 }
 /** What runs for no card, or for one that is only a guess: each says who sent it. */
@@ -232,7 +233,7 @@ const home = (m, s) => {
     const l = cols[k].filter(x => x.t), all = k !== 'you' || !!s.folds?.you, first = all ? l : l.filter(({ t }, i) => i < FOLD || s.came?.has(`t${t.n}`)), rest = k === 'you' ? l.length - (all ? FOLD : first.length) : 0
     return first.map(one).join('') + (rest > 0 ? `<button class="unfold" data-fold="you" data-on="${all ? '' : 1}" aria-expanded="${all}">${all ? 'Show fewer' : `Show ${rest} more`}${DOWN}</button>` : '')
   }
-  const draw = l => l.map(k => section(k, count(m, k), cards(k) + loose(cols[k].flatMap(x => x.a ?? []), k, m, s), m, s, more[k])).join('')
+  const draw = l => l.map(k => section(k, count(m, k), cards(k) + busy(cols[k].filter(x => x.b), m) + loose(cols[k].flatMap(x => x.a ?? []), k, m, s), m, s, more[k])).join('')
   const none = ['you', 'do', 'wait', 'todo'].every(k => !cols[k].length) ? `<p class="empty">${some1 ? 'No tasks like that.' : cols.done.length ? 'No open cards.' : nothing(m.board)}</p>` : '', left = draw(LEFT), low = none + draw(LOW) + entry(awayIn(m)) + aimsLow(m, s)
   return (left && `<div class="left">${left}</div>`) + (low && `<div class="low">${low}</div>`)
 }
@@ -311,10 +312,10 @@ export const page = s => {
   const m = { ...withTalk(adapt(full(last, open, s.past?.card), now, s.can, s.held), last, s), board: last, old: !board.ok, busy: last.busy ?? [], kept: last.kept, moved: been, from: t => s.moved[t.n].from, s }
   m.tasks = m.tasks.map(t => ({ ...t, handed: handed(t, m, s) })).map(t => since(t, m, s))
   const t = open == null ? null : m.tasks.find(x => x.n === open)
-  const of = f => { const some1 = chosen(f).length, all = only(m.tasks, f), tasks = all.filter(t => !t.archived), cols = columns(tasks, some1 ? [] : m.loose.agents, been); return { some1, tasks, cols, asking: columns(tasks.map(t => t.handed ? { ...t, handed: false } : t)).you.map(({ t }) => ({ t: tasks.find(x => x.n === t.n) })), away: all.filter(t => t.archived).sort((a, b) => b.archived - a.archived || b.moved - a.moved), awayMore: some1 ? 0 : m.archivedMore, hidden: some1 ? 0 : m.hidden } }
+  const of = f => { const some1 = chosen(f).length, all = only(m.tasks, f), tasks = all.filter(t => !t.archived), cols = columns(tasks, some1 ? [] : m.loose.agents, been); cols.do.push(...itemless(last, f)); return { some1, tasks, cols, asking: columns(tasks.map(t => t.handed ? { ...t, handed: false } : t)).you.map(({ t }) => ({ t: tasks.find(x => x.n === t.n) })), away: all.filter(t => t.archived).sort((a, b) => b.archived - a.archived || b.moved - a.moved), awayMore: some1 ? 0 : m.archivedMore, hidden: some1 ? 0 : m.hidden } }
   m.all = of(null); m.shown = s.q?.trim() || !chosen(s.f).length ? m.all : of(s.f)
   // What a filter leaves out may still need him, so it is counted beside the way back.
-  const halts = x => x.cols.do.filter(({ t, a }) => t ? isStuck(t) : a.stuck).length, mine = x => count({ ...m, shown: x }, 'you'), some1 = m.shown.some1
+  const halts = x => x.cols.do.filter(({ t, a }) => t ? isStuck(t) : a?.stuck).length, mine = x => count({ ...m, shown: x }, 'you'), some1 = m.shown.some1
   const away = some1 ? [[mine(m.all) - mine(m.shown), x => `${x} more ${x === 1 ? 'needs' : 'need'} you`], [halts(m.all) - halts(m.shown), x => `${x} more stuck`]].filter(x => x[0]).map(([n, say]) => say(n)).join(', ') : ''
   const back = some1 ? `<p class="only"><span>Only ${chosen(s.f).map(k => e(cut(k === 'goal' ? `“${m.goals?.list.find(g => g.id === s.f.goal)?.text ?? 'a goal that is gone'}”` : k === 'priority' ? `${LABEL.priority(s.f[k])} priority` : LABEL[k](s.f[k]), 60))).join(', ')}</span>${away ? `<b>${away}</b>` : ''}<button class="link" data-all title="Esc">Show all</button></p>` : ''
   const pics = t && seenOf(t, s), opened = t ? one(t, m, s, pics) : null

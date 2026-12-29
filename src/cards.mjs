@@ -120,12 +120,13 @@ const news = (i, agents, old, since) => since === null ? [] : [
 const moved = (i, agents, old, closed) => Math.max(...closed ? [i.closedAt ?? 0] : i.log.filter(e => e.what === 'status' || e.what === 'verdict').map(e => e.at), old[0]?.at ?? 0, ...agents.map(a => a.pulse.stuckAt ?? 0)) || i.createdAt
 
 /** The bots at work in a chat of their own, whatever their cards say, each with its cards in progress in
- *  such a chat. An agent a bot started may run in the bot's home; that is not the bot. */
+ *  such a chat. An agent a bot started may run in the bot's home; that is not the bot. `itemless`: it has no
+ *  open item at all, so no card tells of it. `chat` is the one at work the longest, `since` when that began. */
 const atWork = S => {
   const agents = new Set(S.workers.map(w => w.s)), chats = Object.entries(S.agents).filter(([id, a]) => a.home && a.state === 'working' && !agents.has(id))
   return S.bots.flatMap(b => {
-    const mine = new Set(chats.filter(([, a]) => a.home === b.name).map(([id]) => id))
-    return mine.size ? [{ botId: b.id, bot: b.name, cards: S.items.filter(i => i.botId === b.id && i.status === 'in_progress' && mine.has(i.chat)).map(i => i.n).sort((x, y) => x - y) }] : []
+    const own = chats.filter(([, a]) => a.home === b.name).sort(([, x], [, y]) => (x.since ?? S.at) - (y.since ?? S.at)), mine = new Set(own.map(([id]) => id)), [chat, a] = own[0] ?? []
+    return mine.size ? [{ botId: b.id, bot: b.name, chat, since: a.since ?? null, ws: a.ws ?? null, handle: a.term?.startsWith('term_') ? a.term : null, itemless: !S.items.some(i => i.botId === b.id && !CLOSED.includes(i.status)), cards: S.items.filter(i => i.botId === b.id && i.status === 'in_progress' && mine.has(i.chat)).map(i => i.n).sort((x, y) => x - y) }] : []
   })
 }
 

@@ -1,0 +1,4 @@
+/* A bot at work with no item, and the line on a card in progress that has no agent: both quieter than a card and its agents, on both pages. */
+.card.busy{border:1px dashed var(--edge);background:none;box-shadow:none}.card.busy:hover{background:var(--goh)!important}.busy .nm b{font-weight:var(--b);color:var(--t2)}
+.busy .who .ran{min-width:0;font-size:inherit;line-height:inherit}
+.card>.alone{font-size:var(--s);line-height:16px;color:var(--t3);text-wrap:pretty}[data-place=side] .do .alone{margin-top:4px}

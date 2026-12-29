@@ -1,6 +1,7 @@
 // The full page only: five columns and the bots at the left, as they were in 0.6.3. The side panel's list is in view.mjs.
 import { answered, columnOf, COLUMNS, crewOf, isStuck, STAGES, STEPS } from './adapt.mjs'
 import { all as allAway, entry, view as away } from './away.mjs'
+import { alone, busy } from './busy.mjs'
 import { hands } from './handed.mjs'
 import { heads, isRow, row, some as finished } from './rows.mjs'
 import { aimsLow, awayIn, began, came, clock, count, cut, doneOf, e, face, fold, halted, lines, list, loose, many, mineIs, nameOf, nothing, open, picks, plain, results, span, there, tile, who } from './view.mjs'
@@ -12,7 +13,7 @@ const nowOf = (t, m) => {
   const k = columnOf(t)
   // What came of his own answer is not the bot's sentence, so it stays.
   if (t.handed) return `<p>${t.unheard}</p>`
-  if (k === 'do') return t.agents.length || t.elsewhere.length || t.handedTo.length ? '' : NONE + (t.unheard ? `<p>${t.unheard}</p>` : '')
+  if (k === 'do') return t.agents.length || t.elsewhere.length || t.handedTo.length ? '' : (alone(t, m) || NONE) + (t.unheard ? `<p>${t.unheard}</p>` : '')
   const old = t.now && t.nowAt && m.now - t.nowAt > 864e5 ? ` <span class="s">${span(m.now - t.nowAt)} ago</span>` : ''
   const says = t.now ? e(cut(plain(t.now), 200)) + old : t.unheard ?? ''
   return says && `<p${t.nowAt ? ` title="Written ${clock(t.nowAt)}"` : ''}>${says}</p>`
@@ -33,7 +34,7 @@ const home = (m, s) => {
   if (!Object.keys(COLUMNS).some(k => cols[k].length) && !past && !hidden && !awayIn(m)) return `<p class="empty">${some1 ? 'No tasks like that.' : nothing(m.board)}</p>`
   const dropped = cols.done.filter(({ t }) => t.dropped), done = cols.done.filter(({ t }) => !t.dropped), one = ({ t }) => t ? card(t, m, s) : ''
   const more = { done: (hidden ? `<p class="empty">${many(hidden, 'older task')} not listed</p>` : '') + (dropped.length ? `<div class="loose">${fold('dropped', 'Dropped', dropped.length, () => dropped.map(one).join(''), s)}</div>` : '') + (past ? `<div class="loose">${fold('done', 'Results not on a task', past, () => !s.loose ? '<p class="empty">Loading…</p>' : s.loose.ok ? `<div class="past">${results(s.loose, m, s, 'loose')}</div>` : `<p class="empty red">Couldn't load: ${e(s.loose.error)}</p>`, s)}</div>` : '') + entry(awayIn(m)) }
-  return (s.wide === false ? NARROW : WIDE).map(k => k === 'done' && s.arch ? away(m, one) : section(k, count(m, k), (k === 'done' ? finished(done, one, s) : cols[k].map(one).join('')) + loose(cols[k].flatMap(x => x.a ?? []), k, m, s), m, s, more[k])).join('') + aimsLow(m, s)
+  return (s.wide === false ? NARROW : WIDE).map(k => k === 'done' && s.arch ? away(m, one) : section(k, count(m, k), (k === 'done' ? finished(done, one, s) : cols[k].map(one).join('')) + busy(cols[k].filter(x => x.b), m) + loose(cols[k].flatMap(x => x.a ?? []), k, m, s), m, s, more[k])).join('') + aimsLow(m, s)
 }
 
 /* On top: how many agents run now, on the whole board, and what needs him. On the left: every bot and what it is on */
